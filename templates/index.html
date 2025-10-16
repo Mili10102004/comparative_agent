@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comparative LLM Study</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>🧠 Comparative Study: LLM Responses</h1>
+
+        <div class="mode-select">
+            <label><input type="radio" name="mode" value="user_only" checked> User + LLM</label>
+            <label><input type="radio" name="mode" value="system_plus_user"> System + User + LLM</label>
+        </div>
+
+        <textarea id="userInput" placeholder="Enter your question..."></textarea>
+        <button id="sendBtn">Get Response</button>
+
+        <div id="responseArea"></div>
+    </div>
+
+    <script>
+        document.getElementById("sendBtn").addEventListener("click", async () => {
+            const message = document.getElementById("userInput").value;
+            const mode = document.querySelector('input[name="mode"]:checked').value;
+
+            if (!message.trim()) {
+                alert("Please enter a prompt first!");
+                return;
+            }
+
+            document.getElementById("responseArea").innerHTML = "<p><em>Generating response...</em></p>";
+
+            const res = await fetch("/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message, mode })
+            });
+
+            const data = await res.json();
+            document.getElementById("responseArea").innerHTML = `<div class="response-box">${data.response}</div>`;
+        });
+    </script>
+</body>
+</html>
